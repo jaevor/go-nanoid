@@ -115,9 +115,13 @@ func CustomUnicode(alphabet string, length int) (generator, error) {
 		return nil, ErrInvalidLength
 	}
 
-	alphabetLen := len(alphabet)
 	// Runes to support unicode.
 	runes := []rune(alphabet)
+	// Count runes, not bytes: multi-byte characters would otherwise index past runes.
+	alphabetLen := len(runes)
+	if alphabetLen == 0 {
+		return nil, ErrEmptyAlphabet
+	}
 
 	// Because the custom alphabet is not guaranteed to have
 	// 64 chars to utilise, we have to calculate a suitable mask.
@@ -180,6 +184,9 @@ func CustomASCII(alphabet string, length int) (generator, error) {
 	}
 
 	alphabetLen := len(alphabet)
+	if alphabetLen == 0 {
+		return nil, ErrEmptyAlphabet
+	}
 
 	for i := 0; i < alphabetLen; i++ {
 		if alphabet[i] > unicode.MaxASCII {
@@ -234,6 +241,8 @@ func ASCII(length int) (generator, error) {
 	// NOTE: there is likely a more efficient approach possible, given that we know it must be clamped to 40..126.
 	return CustomASCII("()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", length)
 }
+
+var ErrEmptyAlphabet = errors.New("nanoid: alphabet must not be empty")
 
 var ErrInvalidLength = errors.New("nanoid: length for ID is invalid (must be within 2-255)")
 
