@@ -187,3 +187,28 @@ func BenchmarkASCIINanoID(b *testing.B) {
 		f()
 	}
 }
+
+func TestCustomUnicodeMultibyteAlphabet(t *testing.T) {
+	alphabet := "αβγδε" // 5 runes, 10 bytes
+	f, err := nanoid.CustomUnicode(alphabet, 21)
+	require.NoError(t, err)
+
+	allowed := map[rune]bool{}
+	for _, r := range alphabet {
+		allowed[r] = true
+	}
+	for n := 0; n < 1000; n++ {
+		id := f()
+		require.Len(t, []rune(id), 21)
+		for _, r := range id {
+			require.True(t, allowed[r], "rune %q is not in the alphabet", r)
+		}
+	}
+}
+
+func TestCustomEmptyAlphabet(t *testing.T) {
+	_, err := nanoid.CustomUnicode("", 21)
+	assert.Error(t, err)
+	_, err = nanoid.CustomASCII("", 21)
+	assert.Error(t, err)
+}
